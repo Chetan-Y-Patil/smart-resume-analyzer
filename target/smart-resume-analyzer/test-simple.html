@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Resume Analysis</title>
+</head>
+<body>
+    <h1>Test Resume Analysis</h1>
+    <form id="testForm" enctype="multipart/form-data">
+        <input type="file" id="resumeFile" name="resumeFile" accept=".txt,.pdf,.doc,.docx" required>
+        <button type="submit">Test Analysis</button>
+    </form>
+    
+    <div id="results" style="margin-top: 20px;"></div>
+    
+    <script>
+        document.getElementById('testForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const fileInput = document.getElementById('resumeFile');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                document.getElementById('results').innerHTML = '<p>Please select a file</p>';
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('resumeFile', file);
+            
+            try {
+                const response = await fetch('test-analysis', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    document.getElementById('results').innerHTML = `
+                        <h2>Analysis Results:</h2>
+                        <p><strong>Extracted Skills:</strong> ${result.extractedSkills || 'None found'}</p>
+                        <p><strong>Match Percentage:</strong> ${result.matchPercentage || 0}%</p>
+                        <p><strong>Domain Matches:</strong> ${JSON.stringify(result.domainMatches || {})}</p>
+                    `;
+                } else {
+                    document.getElementById('results').innerHTML = `<p>Error: ${result.error || 'Unknown error'}</p>`;
+                }
+            } catch (error) {
+                document.getElementById('results').innerHTML = `<p>Network Error: ${error.message}</p>`;
+            }
+        });
+    </script>
+</body>
+</html>

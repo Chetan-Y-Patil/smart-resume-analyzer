@@ -1,0 +1,16 @@
+controller\LoginServlet.class
+dao\ResumeDAO.class
+controller\TestAnalysisServlet.class
+service\UserService.class
+util\DBConnection.class
+controller\SignupServlet.class
+controller\ResumeUploadServlet.class
+controller\AnalysisHistoryServlet.class
+service\ResumeService.class
+controller\LogoutServlet.class
+dao\UserDAO.class
+test\ResumeAnalysisTest.class
+controller\ProfileServlet$ProfileUpdateRequest.class
+controller\ProfileServlet.class
+model\User.class
+model\ResumeAnalysis.class

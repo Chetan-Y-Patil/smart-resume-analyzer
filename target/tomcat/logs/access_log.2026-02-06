@@ -1,0 +1,9 @@
+0:0:0:0:0:0:0:1 - - [06/Feb/2026:01:29:32 +0530] "HEAD /smart-resume-analyzer HTTP/1.1" 302 - http-bio-8081-exec-1 0
+0:0:0:0:0:0:0:1 - - [06/Feb/2026:01:29:32 +0530] "HEAD /smart-resume-analyzer/ HTTP/1.1" 200 - http-bio-8081-exec-2 6
+0:0:0:0:0:0:0:1 - - [06/Feb/2026:01:29:47 +0530] "POST /smart-resume-analyzer/upload HTTP/1.1" 401 61 http-bio-8081-exec-4 246
+0:0:0:0:0:0:0:1 - - [06/Feb/2026:01:29:51 +0530] "GET /smart-resume-analyzer/logout HTTP/1.1" 302 - http-bio-8081-exec-5 1
+0:0:0:0:0:0:0:1 - - [06/Feb/2026:01:30:02 +0530] "POST /smart-resume-analyzer/login HTTP/1.1" 200 78 http-bio-8081-exec-7 23
+0:0:0:0:0:0:0:1 - - [06/Feb/2026:01:30:04 +0530] "GET /smart-resume-analyzer/api/stats HTTP/1.1" 404 5 http-bio-8081-exec-6 3
+0:0:0:0:0:0:0:1 - - [06/Feb/2026:01:30:04 +0530] "GET /smart-resume-analyzer/api/user-session HTTP/1.1" 404 5 http-bio-8081-exec-8 3
+0:0:0:0:0:0:0:1 - - [06/Feb/2026:01:30:04 +0530] "GET /smart-resume-analyzer/api/recent-activity HTTP/1.1" 404 5 http-bio-8081-exec-10 1
+0:0:0:0:0:0:0:1 - - [06/Feb/2026:01:30:15 +0530] "POST /smart-resume-analyzer/upload HTTP/1.1" 500 68 http-bio-8081-exec-10 40

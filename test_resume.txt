@@ -1,0 +1,26 @@
+John Doe
+Software Engineer
+
+Skills:
+- Java
+- Python
+- JavaScript
+- HTML/CSS
+- SQL
+- React
+- Node.js
+- Git
+- Docker
+- AWS
+- Communication
+- Team Leadership
+- Problem Solving
+
+Experience:
+Senior Software Developer with 5+ years of experience
+Working with Java and React technologies
+Strong background in web development and database design
+
+Education:
+B.S. Computer Science
+University of Technology

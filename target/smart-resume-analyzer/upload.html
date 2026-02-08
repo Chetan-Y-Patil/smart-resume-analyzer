@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Resume - Smart Resume Analyzer</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <div class="header-content">
+                <h1>Smart Resume Analyzer</h1>
+                <nav class="main-nav">
+                    <a href="./dashboard.html" class="nav-link">Dashboard</a>
+                    <a href="./upload.html" class="nav-link active">Upload Resume</a>
+                    <a href="./history.html" class="nav-link">Analysis History</a>
+                    <a href="./profile.html" class="nav-link">Profile</a>
+                    <a href="./logout" class="nav-link logout-btn">Logout</a>
+                </nav>
+            </div>
+        </header>
+        
+        <!-- Main Content -->
+        <main class="upload-container">
+            <div class="upload-box">
+                <h2>Upload Your Resume</h2>
+                <p>Upload your resume in PDF or DOC format to analyze your skills and get match percentage</p>
+                
+                <form id="uploadForm" enctype="multipart/form-data">
+                    <div class="upload-area" id="uploadArea">
+                        <div class="upload-icon">📁</div>
+                        <div class="upload-text">Click to upload or drag & drop</div>
+                        <div class="upload-hint">PDF, DOC, DOCX files only (Max 5MB)</div>
+                        <input type="file" id="resumeFile" name="resumeFile" class="file-input" accept=".pdf,.doc,.docx" required>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" id="uploadBtn">Analyze Resume</button>
+                </form>
+                
+                <!-- Analysis Results -->
+                <div class="analysis-results" id="analysisResults">
+                    <div class="result-section">
+                        <h3>Extracted Skills</h3>
+                        <div class="skills-list" id="skillsList">
+                            <!-- Skills will be populated here -->
+                        </div>
+                    </div>
+                    
+                    <div class="result-section">
+                        <h3>Match Percentage</h3>
+                        <div class="match-percentage" id="matchPercentage">
+                            <!-- Percentage will be displayed here -->
+                        </div>
+                    </div>
+                    
+                    <div class="result-section">
+                        <h3>Analysis Summary</h3>
+                        <p id="analysisSummary"></p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script src="js/upload.js"></script>
+</body>
+</html>

@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Domain Analysis Test - Smart Resume Analyzer</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .domain-result {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            margin: 20px 0;
+        }
+        .domain-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            margin: 10px 0;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+        }
+        .domain-name {
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 16px;
+        }
+        .domain-percent {
+            font-size: 24px;
+            font-weight: 700;
+        }
+        .high-match { color: #27ae60; }  /* Green */
+        .med-match { color: #f39c12; }   /* Orange */
+        .low-match { color: #e74c3c; }   /* Red */
+        .upload-section {
+            text-align: center;
+            padding: 30px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            margin: 20px 0;
+        }
+        .file-input {
+            margin: 20px 0;
+            padding: 15px;
+            border: 2px dashed #3498db;
+            border-radius: 8px;
+            background: #f8f9fa;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .file-input:hover {
+            background: #e3f2fd;
+            border-color: #2980b9;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <div class="header-content">
+                <h1>Smart Resume Analyzer - Domain Analysis</h1>
+                <nav class="main-nav">
+                    <a href="login.html" class="nav-link">Login</a>
+                    <a href="signup.html" class="nav-link">Sign Up</a>
+                    <a href="public-test.html" class="nav-link active">Public Test</a>
+                </nav>
+            </div>
+        </header>
+        
+        <!-- Main Content -->
+        <main class="test-container" style="max-width: 800px; margin: 50px auto; padding: 0 20px;">
+            <div class="upload-section">
+                <h2>Test Domain Analysis</h2>
+                <p>Upload a resume to see domain-specific match percentages:</p>
+                
+                <div class="file-input" id="dropArea">
+                    <div style="font-size: 48px; margin-bottom: 10px;">📁</div>
+                    <div>Click to upload or drag & drop resume</div>
+                    <div style="font-size: 12px; color: #666;">PDF, DOC, TXT files (Max 5MB)</div>
+                    <input type="file" id="resumeFile" style="display: none;" accept=".pdf,.doc,.docx,.txt">
+                </div>
+                
+                <button id="analyzeBtn" class="btn btn-primary" style="margin: 20px 0; padding: 12px 30px;">
+                    Analyze Resume
+                </button>
+                
+                <div id="loading" style="display: none; margin: 20px 0;">
+                    <span class="spinner"></span> Analyzing resume...
+                </div>
+            </div>
+            
+            <!-- Results Section -->
+            <div id="resultsSection" style="display: none;">
+                <div class="domain-result">
+                    <h3>Analysis Results</h3>
+                    <div id="extractedSkills">
+                        <h4>Extracted Skills:</h4>
+                        <div id="skillsList" style="display: flex; flex-wrap: wrap; gap: 10px; margin: 15px 0;"></div>
+                    </div>
+                    
+                    <div id="domainMatches">
+                        <h4>Domain Match Percentages:</h4>
+                        <div id="domainList"></div>
+                    </div>
+                    
+                    <div id="summary" style="margin-top: 20px; padding: 15px; background: #e8f4f8; border-radius: 8px;">
+                        <strong>Summary:</strong> <span id="summaryText"></span>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const dropArea = document.getElementById('dropArea');
+            const fileInput = document.getElementById('resumeFile');
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            const loading = document.getElementById('loading');
+            const resultsSection = document.getElementById('resultsSection');
+            
+            // File upload handling
+            dropArea.addEventListener('click', () => fileInput.click());
+            
+            fileInput.addEventListener('change', function() {
+                if (this.files && this.files[0]) {
+                    const file = this.files[0];
+                    dropArea.innerHTML = `
+                        <div style="font-size: 48px; margin-bottom: 10px;">📄</div>
+                        <div>Selected: ${file.name}</div>
+                        <div style="font-size: 12px; color: #666;">${(file.size/1024/1024).toFixed(2)} MB</div>
+                    `;
+                }
+            });
+            
+            // Drag and drop
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                dropArea.addEventListener(eventName, preventDefaults, false);
+            });
+            
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropArea.addEventListener(eventName, highlight, false);
+            });
+            
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropArea.addEventListener(eventName, unhighlight, false);
+            });
+            
+            function highlight() {
+                dropArea.style.backgroundColor = '#e3f2fd';
+                dropArea.style.borderColor = '#2980b9';
+            }
+            
+            function unhighlight() {
+                dropArea.style.backgroundColor = '#f8f9fa';
+                dropArea.style.borderColor = '#3498db';
+            }
+            
+            dropArea.addEventListener('drop', handleDrop, false);
+            
+            function handleDrop(e) {
+                const dt = e.dataTransfer;
+                const files = dt.files;
+                if (files.length) {
+                    fileInput.files = files;
+                    const file = files[0];
+                    dropArea.innerHTML = `
+                        <div style="font-size: 48px; margin-bottom: 10px;">📄</div>
+                        <div>Selected: ${file.name}</div>
+                        <div style="font-size: 12px; color: #666;">${(file.size/1024/1024).toFixed(2)} MB</div>
+                    `;
+                }
+            }
+            
+            // Analysis button
+            analyzeBtn.addEventListener('click', analyzeResume);
+            
+            async function analyzeResume() {
+                const file = fileInput.files[0];
+                if (!file) {
+                    alert('Please select a resume file first');
+                    return;
+                }
+                
+                // Validate file
+                const validTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'text/plain'];
+                if (!validTypes.includes(file.type) && !file.name.match(/\.(pdf|doc|docx|txt)$/i)) {
+                    alert('Invalid file type. Please upload PDF, DOC, DOCX, or TXT file');
+                    return;
+                }
+                
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('File size exceeds 5MB limit');
+                    return;
+                }
+                
+                // Show loading
+                loading.style.display = 'block';
+                analyzeBtn.disabled = true;
+                resultsSection.style.display = 'none';
+                
+                try {
+                    // Create form data
+                    const formData = new FormData();
+                    formData.append('resumeFile', file);
+                    
+                    // Send to test endpoint (no authentication required)
+                    const response = await fetch('test-analysis', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    
+                    if (response.ok) {
+                        const result = await response.json();
+                        displayResults(result);
+                    } else {
+                        const error = await response.json();
+                        throw new Error(error.error || 'Analysis failed');
+                    }
+                } catch (error) {
+                    console.error('Analysis error:', error);
+                    alert('Error: ' + error.message);
+                } finally {
+                    loading.style.display = 'none';
+                    analyzeBtn.disabled = false;
+                }
+            }
+            
+            function displayResults(result) {
+                // Display extracted skills
+                const skillsList = document.getElementById('skillsList');
+                if (result.extractedSkills) {
+                    const skills = result.extractedSkills.split(', ');
+                    skillsList.innerHTML = skills.map(skill => 
+                        `<span style="background: #3498db; color: white; padding: 8px 15px; border-radius: 20px; font-size: 14px; font-weight: 500;">${skill.trim()}</span>`
+                    ).join('');
+                } else {
+                    skillsList.innerHTML = '<span style="color: #e74c3c;">No skills detected</span>';
+                }
+                
+                // Display domain matches
+                const domainList = document.getElementById('domainList');
+                if (result.domainMatches) {
+                    const domainNames = {
+                        'java_fullstack': 'Java Full Stack Development',
+                        'ai_ml': 'AI/ML Development', 
+                        'mern': 'MERN Development'
+                    };
+                    
+                    domainList.innerHTML = Object.entries(result.domainMatches)
+                        .map(([domain, percentage]) => {
+                            const className = getMatchClass(percentage);
+                            const domainName = domainNames[domain] || domain;
+                            return `
+                                <div class="domain-item">
+                                    <div class="domain-name">${domainName}</div>
+                                    <div class="domain-percent ${className}">${percentage}%</div>
+                                </div>
+                            `;
+                        })
+                        .join('');
+                }
+                
+                // Display AI-enhanced insights if available
+                displayAIInsights(result);
+                
+                // Display summary
+                const skillsCount = result.extractedSkills ? result.extractedSkills.split(', ').length : 0;
+                const summaryText = document.getElementById('summaryText');
+                summaryText.textContent = `Resume contains ${skillsCount} skills with varying match percentages across ${Object.keys(result.domainMatches || {}).length} domains. Higher percentages indicate better domain fit.`;
+                
+                // Show results
+                resultsSection.style.display = 'block';
+                
+                // Scroll to results
+                resultsSection.scrollIntoView({ behavior: 'smooth' });
+            }
+            
+            // Display AI-enhanced insights
+            function displayAIInsights(result) {
+                const domainList = document.getElementById('domainList');
+                
+                if (result.resumeStrength || result.recommendedCareer) {
+                    const aiSection = document.createElement('div');
+                    aiSection.className = 'ai-insights-section';
+                    aiSection.innerHTML = `
+                        <h4 style="margin-top: 20px; margin-bottom: 15px;">AI-Powered Insights</h4>
+                        <div style="padding: 15px; background: #f8f9fa; border-radius: 8px; margin-bottom: 15px;">
+                            ${result.resumeStrength ? `<div style="margin-bottom: 10px;">
+                                <strong>Resume Strength:</strong> 
+                                <span style="color: ${getStrengthColor(result.resumeStrength)}; font-weight: bold;">${result.resumeStrength}</span>
+                            </div>` : ''}
+                            ${result.recommendedCareer ? `<div>
+                                <strong>Recommended Career Path:</strong> 
+                                <span style="color: #3498db; font-weight: bold;">${result.recommendedCareer}</span>
+                            </div>` : ''}
+                        </div>
+                    `;
+                    
+                    // Insert after domain matches
+                    domainList.insertAdjacentElement('afterend', aiSection);
+                }
+            }
+            
+            function getStrengthColor(strength) {
+                if (strength.toLowerCase() === 'strong') return '#27ae60';
+                if (strength.toLowerCase() === 'average') return '#f39c12';
+                return '#e74c3c';
+            }
+            
+            function getMatchClass(percentage) {
+                if (percentage >= 70) return 'high-match';
+                if (percentage >= 40) return 'med-match';
+                return 'low-match';
+            }
+        });
+    </script>
+</body>
+</html>

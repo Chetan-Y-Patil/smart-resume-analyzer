@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis History - Smart Resume Analyzer</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <div class="header-content">
+                <h1>Smart Resume Analyzer</h1>
+                <nav class="main-nav">
+                    <a href="./dashboard.html" class="nav-link">Dashboard</a>
+                    <a href="./upload.html" class="nav-link">Upload Resume</a>
+                    <a href="./history.html" class="nav-link active">Analysis History</a>
+                    <a href="./profile.html" class="nav-link">Profile</a>
+                    <a href="./logout" class="nav-link logout-btn">Logout</a>
+                </nav>
+            </div>
+        </header>
+        
+        <!-- Main Content -->
+        <main class="history-container">
+            <div class="history-header">
+                <h2>Resume Analysis History</h2>
+                <p>Your past resume analyses</p>
+            </div>
+            
+            <div class="analysis-table">
+                <div class="table-header">
+                    <h3>Analysis Records</h3>
+                </div>
+                <div class="table-content">
+                    <div id="historyList">
+                        <!-- History items will be populated here -->
+                        <p>No analysis records found.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script src="js/history.js"></script>
+</body>
+</html>
